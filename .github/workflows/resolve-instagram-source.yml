@@ -22,6 +22,13 @@ jobs:
               with urllib.request.urlopen(req,timeout=16) as r:
                 body=r.read(800000).decode("utf-8","replace")
                 print("HTTP",r.status,"FINAL URL",r.geturl(),"LENGTH",len(body),"HEAD",body[:180].replace("\n"," "))
+                for pattern in [r"HsLrPCPn8",r"shortcode",r"permalink",r"og:video",r"og:image",r"video_url",r"reel",r"Instagram",r"contentUrl"]:
+                  m=re.search(pattern,body,re.I)
+                  print("PATTERN",pattern,"COUNT",len(re.findall(pattern,body,re.I)),"AROUND",re.sub(r"\\s+"," ",body[max(0,m.start()-130):m.start()+280]) if m else "NONE")
+                t=re.search(r"<title[^>]*>(.*?)</title>",body,re.I|re.S)
+                print("TITLE",html.unescape(t.group(1))[:300] if t else "NONE")
+                for m in list(re.finditer(r"https?[^\\s\\\"\\']{8,200}",body))[:25]:
+                  if "instagram.com/p/" in m.group(0) or "instagram.com/reel/" in m.group(0):print("REELURL",m.group(0)[:200])
                 for kind in ['og:url','og:title','og:description','og:video','description']:
                   m=re.search(r'<meta[^>]*(?:property|name)=["\\\']'+kind+r'["\\\'][^>]*content=["\\\'](.*?)["\\\']',body,re.I|re.S)
                   if m: print(kind,html.unescape(m.group(1))[:1000])
